@@ -2,100 +2,95 @@
 
 # TaskFlow
 
-**Full-stack Kanban project & task management workspace built with React 19, TypeScript, Express 5, and MongoDB.**
+**A full-stack Kanban project & task management workspace built with React 19, TypeScript, Express 5, and MongoDB.**
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-taskflow--inky--theta.vercel.app-7c3aed?style=for-the-badge&logo=vercel&logoColor=white)](https://taskflow-inky-theta.vercel.app/)
 [![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Express](https://img.shields.io/badge/Express-5-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_8-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Vercel](https://img.shields.io/badge/Deployed-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://taskflow-inky-theta.vercel.app/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 
-**[Live Demo](https://taskflow-inky-theta.vercel.app/)** · **[API Reference](#-api-reference)** · **[Local Setup](#-local-setup)**
+[Live Demo](https://taskflow-inky-theta.vercel.app/) · [Architecture](#architecture) · [Quick Start](#quick-start) · [API Reference](#api-reference)
 
 </div>
 
 ---
 
-## Try It Instantly
+## Quick Demo (No Signup Needed)
 
-Click **Try demo account** on the [Live Demo](https://taskflow-inky-theta.vercel.app/) login page (or seed locally with `npm run seed`) to sign in immediately with a pre-populated workspace (`Product Launch Q2` with 10 tasks across **To Do**, **In Progress**, and **Done**):
+Open the **[Live Demo](https://taskflow-inky-theta.vercel.app/)** and click **`Try demo account`** on the login screen to sign in with a pre-seeded workspace (**`Product Launch Q2`** — 10 tasks across *To Do*, *In Progress*, and *Done*):
 
-| Field | Value |
+| Credential | Value |
 |---|---|
 | **Email** | `demo@taskflow.app` |
 | **Password** | `DemoPass123!` |
+
+> Running locally? Run `npm run seed` to provision the exact same demo account and sample data in your own MongoDB instance.
+
+---
+
+## What It Does
+
+| Area | Capabilities |
+|---|---|
+| **Kanban Workflow** | Drag-and-drop across **To Do**, **In Progress**, and **Done** (`@hello-pangea/dnd`), collapsible columns, search & priority filters, bulk move/delete toolbar, quick status menu, and CSV export |
+| **Task Workspace** | Modal with inline title/description editing, status & priority selectors, subtask checklists with live progress bar, task comments, and an activity audit timeline |
+| **Analytics Dashboard** | Summary KPI cards, completion progress bar, status donut chart & per-project stacked bar chart (`recharts`), powered by MongoDB aggregation pipelines |
+| **Calendar View** | Monthly deadline grid highlighting overdue, due-today, and completed tasks, plus click-a-day task creation |
+| **Command Palette** | Global `Ctrl+K` / `⌘+K` quick-jump search across pages and projects with full keyboard navigation |
+| **Account & Preferences** | In-app notification bell, Light/Dark/System theme persistence, profile editing & base64 avatar upload, and JSON/CSV settings export |
 
 ---
 
 ## Engineering Highlights
 
-- **Optimistic Kanban Mutations with Rollback:** Drag-and-drop status transitions, task updates, and deletions update the TanStack Query cache immediately and automatically roll back on API errors.
-- **Serverless-Compatible Express Backend:** Configured in [`api/index.ts`](api/index.ts) and [`backend/src/server.ts`](backend/src/server.ts) to run both as a traditional Node server locally and as a Vercel serverless function with connection caching in [`backend/src/config/db.ts`](backend/src/config/db.ts).
-- **MongoDB Aggregation Analytics:** [`analyticsController.ts`](backend/src/controllers/analyticsController.ts) computes per-status totals, overdue counts, high-priority metrics, and per-project completion percentages in database aggregation pipelines.
-- **Authentication & Password Recovery:** Stateless JWT access tokens (`15m`), persisted refresh tokens (`7d`), `bcryptjs` (12 salt rounds) password hashing, and SHA-256 hashed reset tokens with 1-hour expiry.
-- **Code-Split SPA Architecture:** Lazy-loaded route bundles via `React.lazy` + `Suspense`, global `ErrorBoundary`, keyboard-driven `Ctrl+K` command palette, and responsive layouts from mobile (`375px`) to desktop.
-
----
-
-## Key Features
-
-- **Kanban Board ([`ProjectDetail.tsx`](frontend/src/pages/ProjectDetail.tsx)):** Drag-and-drop across *To Do*, *In Progress*, and *Done* (`@hello-pangea/dnd`), search & priority filters, collapsible columns, bulk select/move/delete toolbar, quick status menu, and CSV export.
-- **Task Detail Modal ([`TaskModal.tsx`](frontend/src/components/TaskModal.tsx)):** Inline editing for title and description, status/priority switching, interactive subtask checklists with progress bar, task comments, and an expandable activity timeline.
-- **Analytics Dashboard ([`Dashboard.tsx`](frontend/src/pages/Dashboard.tsx)):** Task summary cards, completion progress bar, status distribution donut chart, stacked per-project progress bar chart (`recharts`), and recent activity feed.
-- **Calendar View ([`CalendarView.tsx`](frontend/src/pages/CalendarView.tsx)):** Monthly deadline grid with overdue/upcoming visual indicators, priority markers, quick modal inspection, and click-a-day task creation.
-- **Global Command Palette ([`CommandPalette.tsx`](frontend/src/components/CommandPalette.tsx)):** Press `Ctrl+K` / `⌘+K` to jump across pages and projects with keyboard navigation (`↑`, `↓`, `Enter`, `Esc`).
-- **Notifications & Settings ([`Navbar.tsx`](frontend/src/components/layout/Navbar.tsx), [`Settings.tsx`](frontend/src/pages/Settings.tsx)):** In-app notification bell with unread badges and mark-as-read actions, profile name & base64 avatar upload, Light/Dark/System theme switching, and JSON/CSV settings export.
-- **Database Seeder ([`backend/src/seed.ts`](backend/src/seed.ts)):** Idempotent CLI seeder (`npm run seed`) that provisions the demo user, sample project, and 10 realistic tasks.
-
----
-
-## Tech Stack
-
-| Layer | Technologies |
-|---|---|
-| **Frontend** | React 19, TypeScript, Vite 8, Tailwind CSS v3, React Router v7 |
-| **State & Data** | TanStack React Query v5, Axios, React Context |
-| **UI & Charts** | `@hello-pangea/dnd`, Recharts, Lucide React, Sonner, `date-fns` |
-| **Backend** | Node.js, Express 5, TypeScript, `express-validator` |
-| **Database & Auth** | MongoDB Atlas, Mongoose 8, JSON Web Tokens (`jsonwebtoken`), `bcryptjs` |
-| **Deployment** | Vercel (Static SPA + Serverless API), Docker & Nginx (`frontend/Dockerfile`) |
+1. **Optimistic UI with Automatic Rollback:** Kanban column moves and task updates in [`ProjectDetail.tsx`](frontend/src/pages/ProjectDetail.tsx) immediately update the TanStack Query cache via `onMutate` and restore the previous snapshot on failure.
+2. **Dual-Mode Serverless & Local Express Server:** [`api/index.ts`](api/index.ts) and [`backend/src/server.ts`](backend/src/server.ts) share one Express app — running as a local Node server in development and as a Vercel serverless function in production with cached MongoDB connections ([`db.ts`](backend/src/config/db.ts)) to survive cold starts.
+3. **Database-Level Analytics Aggregations:** [`analyticsController.ts`](backend/src/controllers/analyticsController.ts) calculates status counts, overdue items, high-priority tasks, per-project completion rates, and 12-week productivity metrics inside MongoDB `$group` / `$lookup` pipelines rather than loading all documents into memory.
+4. **Security & Auth Flow:** Passwords hashed with `bcryptjs` (12 salt rounds), stateless JWT access tokens + persisted refresh tokens, SHA-256 hashed password-reset tokens with 1-hour expiry, and schema validation via `express-validator` + centralized `ApiError` middleware.
+5. **Performance & Resilience:** Route-level code splitting (`React.lazy` + `Suspense`), skeleton loading states, and a root `ErrorBoundary` for graceful failure recovery.
 
 ---
 
 ## Architecture
 
+```mermaid
+flowchart LR
+    Client["React 19 SPA · Vite · React Query"]
+    Vercel["Vercel Edge · /api/* Rewrites"]
+    API["Express 5 REST API · JWT & Validation"]
+    DB[("MongoDB Atlas · Mongoose 8")]
+
+    Client -->|"HTTPS / JSON + Bearer JWT"| Vercel
+    Vercel --> API
+    API -->|"Cached Connection + Aggregations"| DB
+```
+
+### Project Layout
+
 ```text
 taskflow/
-├── api/
-│   └── index.ts                  # Vercel serverless entry delegating /api/* to Express
+├── api/index.ts                  # Vercel serverless function entry point
 ├── backend/
 │   ├── src/
-│   │   ├── config/               # Environment loader & cached MongoDB connection
+│   │   ├── config/               # Env config & cached Mongoose connection
 │   │   ├── controllers/          # Auth, Project, Task, Subtask, Comment, User, Analytics
-│   │   ├── middleware/           # JWT auth, role guard, validation, central error handler
+│   │   ├── middleware/           # JWT guard, role guard, express-validator, error handler
 │   │   ├── models/               # User, Project, Task, Subtask, Comment, Notification
-│   │   ├── routes/               # Express v5 REST routers
-│   │   ├── services/             # JWT helpers & notification creation
-│   │   ├── utils/                # ApiError & asyncHandler
-│   │   ├── seed.ts               # Idempotent demo user, project & 10-task seeder
-│   │   └── server.ts             # Express app configuration & local listener
+│   │   ├── routes/               # Modular Express 5 route definitions
+│   │   ├── services/             # JWT signing/verification & notification service
+│   │   ├── seed.ts               # Idempotent CLI seeder (demo user + project + 10 tasks)
+│   │   └── server.ts             # Express app & conditional local HTTP server
 │   └── package.json
 ├── frontend/
 │   ├── src/
-│   │   ├── components/
-│   │   │   ├── layout/           # Responsive Navbar (notifications) & Sidebar
-│   │   │   ├── ui/               # Avatar, Badge, Button, Card, Input
-│   │   │   ├── CommandPalette.tsx
-│   │   │   ├── ErrorBoundary.tsx
-│   │   │   └── TaskModal.tsx
+│   │   ├── components/           # Navbar, Sidebar, CommandPalette, TaskModal, ErrorBoundary, ui/
 │   │   ├── context/              # AuthContext, ThemeContext, NotificationContext
-│   │   ├── lib/                  # React Query client & className utils
 │   │   ├── pages/                # Login, Register, Forgot/ResetPassword, ProjectList,
 │   │   │                         # ProjectDetail, Dashboard, CalendarView, Settings
-│   │   ├── App.tsx               # Lazy-loaded routes & protected layout shell
+│   │   ├── App.tsx               # Lazy-loaded routes & auth guard
 │   │   └── config.ts             # Environment-aware API base URL
-│   ├── Dockerfile                # Multi-stage Nginx production container
+│   ├── Dockerfile                # Multi-stage Nginx static container
 │   └── nginx.conf
 ├── docker-compose.yml
 ├── vercel.json
@@ -104,13 +99,22 @@ taskflow/
 
 ---
 
-## Local Setup
+## Tech Stack
 
-### Prerequisites
-- **Node.js** v18+ (tested with v22)
-- **MongoDB** (MongoDB Atlas URI or local `mongod`)
+| Category | Stack |
+|---|---|
+| **Frontend** | React 19, TypeScript 6, Vite 8, Tailwind CSS v3, React Router v7 |
+| **Data & State** | TanStack React Query v5, Axios, React Context API |
+| **UI & Visualization** | `@hello-pangea/dnd`, Recharts, Lucide React, Sonner, `date-fns` |
+| **Backend** | Node.js, Express 5, TypeScript 5.8, `express-validator` |
+| **Database & Auth** | MongoDB Atlas, Mongoose 8, `jsonwebtoken`, `bcryptjs` |
+| **Infrastructure** | Vercel (Static SPA + Serverless Functions), Docker + Nginx |
 
-### 1. Clone & Install Dependencies
+---
+
+## Quick Start
+
+### 1. Clone & Install
 
 ```bash
 git clone https://github.com/Sandip4083/taskflow.git
@@ -118,10 +122,9 @@ cd taskflow
 npm run install:all
 ```
 
-### 2. Configure Environment Variables
+### 2. Configure Environment
 
-Create **`backend/.env`**:
-
+**`backend/.env`**
 ```env
 PORT=4000
 MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/taskflow
@@ -132,55 +135,61 @@ JWT_REFRESH_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
 ```
 
-Create **`frontend/.env`**:
-
+**`frontend/.env`**
 ```env
 VITE_API_BASE_URL=http://localhost:4000/api
 ```
 
-### 3. Seed Demo Data & Start Development Servers
+### 3. Seed Demo Data & Run
 
 ```bash
-# Seed demo user (demo@taskflow.app / DemoPass123!), 1 project, and 10 tasks
-npm run seed
-
-# Start backend (http://localhost:4000) and frontend (http://localhost:5173)
-npm run dev
+npm run seed   # Creates demo@taskflow.app + sample project with 10 tasks
+npm run dev    # Starts backend (:4000) and frontend (:5173) concurrently
 ```
+
+### Useful Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Run backend and frontend dev servers concurrently |
+| `npm run seed` | Seed (or reset) the demo account, project, and 10 sample tasks |
+| `npm run build` | Build backend + frontend and output static bundle to `build-output/` |
+| `npm run lint --prefix frontend` | Run ESLint across the frontend codebase |
+| `docker compose up --build` | Serve the frontend SPA on port `3000` via Nginx |
 
 ---
 
 ## API Reference
 
-All routes are mounted under `/api`. Protected routes require `Authorization: Bearer <token>`.
+All endpoints are prefixed with `/api`. Protected endpoints require `Authorization: Bearer <token>`.
 
 <details>
-<summary><strong>Authentication (<code>/api/auth</code>)</strong></summary>
+<summary><strong>Auth — <code>/api/auth</code></strong></summary>
 
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
-| `POST` | `/api/auth/register` | Register a new user | Public |
-| `POST` | `/api/auth/login` | Authenticate user & issue tokens | Public |
+| `POST` | `/api/auth/register` | Register a new account | Public |
+| `POST` | `/api/auth/login` | Sign in and receive access + refresh tokens | Public |
 | `POST` | `/api/auth/refresh` | Rotate access & refresh tokens | Public |
-| `POST` | `/api/auth/logout` | Clear stored refresh token | Required |
-| `GET` | `/api/auth/me` | Get current user profile | Required |
-| `POST` | `/api/auth/forgot-password` | Generate password reset token | Public |
-| `POST` | `/api/auth/reset-password/:token` | Reset password using token | Public |
+| `POST` | `/api/auth/logout` | Invalidate stored refresh token | Required |
+| `GET` | `/api/auth/me` | Fetch authenticated user | Required |
+| `POST` | `/api/auth/forgot-password` | Generate 1-hour SHA-256 password reset token | Public |
+| `POST` | `/api/auth/reset-password/:token` | Reset password with token | Public |
 
 </details>
 
 <details>
-<summary><strong>Projects (<code>/api/projects</code>)</strong></summary>
+<summary><strong>Projects — <code>/api/projects</code></strong></summary>
 
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
-| `GET` | `/api/projects` | List projects owned by or shared with user | Required |
-| `POST` | `/api/projects` | Create a new project | Required |
-| `GET` | `/api/projects/:id` | Get project details & tasks | Required (owner/member) |
-| `PATCH` | `/api/projects/:id` | Update project name/description | Required (owner) |
-| `DELETE` | `/api/projects/:id` | Delete project & its tasks | Required (owner) |
-| `POST` | `/api/projects/:id/members` | Add member to project | Required (owner) |
-| `DELETE` | `/api/projects/:id/members/:userId` | Remove member from project | Required (owner) |
+| `GET` | `/api/projects` | List owned & shared projects | Required |
+| `POST` | `/api/projects` | Create project | Required |
+| `GET` | `/api/projects/:id` | Get project + tasks | Required (owner/member) |
+| `PATCH` | `/api/projects/:id` | Update project details | Required (owner) |
+| `DELETE` | `/api/projects/:id` | Delete project & tasks | Required (owner) |
+| `POST` | `/api/projects/:id/members` | Add project member | Required (owner) |
+| `DELETE` | `/api/projects/:id/members/:userId` | Remove project member | Required (owner) |
 
 </details>
 
@@ -189,47 +198,50 @@ All routes are mounted under `/api`. Protected routes require `Authorization: Be
 
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
-| `GET` | `/api/projects/:id/tasks` | List/filter/sort project tasks | Required |
-| `POST` | `/api/projects/:id/tasks` | Create a task inside a project | Required |
+| `GET` | `/api/projects/:id/tasks` | Filter/search/sort tasks in project | Required |
+| `POST` | `/api/projects/:id/tasks` | Create task | Required |
 | `GET` | `/api/tasks/:id` | Get task with activity log | Required |
-| `PATCH` | `/api/tasks/:id` | Update task fields & log activity | Required |
+| `PATCH` | `/api/tasks/:id` | Update task fields & record activity | Required |
 | `DELETE` | `/api/tasks/:id` | Delete task | Required |
-| `GET` | `/api/tasks/:taskId/subtasks` | List task subtasks | Required |
+| `GET` | `/api/tasks/:taskId/subtasks` | List subtasks | Required |
 | `POST` | `/api/tasks/:taskId/subtasks` | Add subtask | Required |
-| `PATCH` | `/api/subtasks/:subtaskId/toggle` | Toggle subtask completion | Required |
+| `PATCH` | `/api/subtasks/:subtaskId/toggle` | Toggle subtask state | Required |
 | `DELETE` | `/api/subtasks/:subtaskId` | Delete subtask | Required |
-| `GET` | `/api/tasks/:taskId/comments` | List task comments | Required |
+| `GET` | `/api/tasks/:taskId/comments` | List comments | Required |
 | `POST` | `/api/tasks/:taskId/comments` | Add comment & notify assignee | Required |
 | `DELETE` | `/api/comments/:commentId` | Delete comment | Required (author/admin) |
 
 </details>
 
 <details>
-<summary><strong>Analytics, Users & Notifications</strong></summary>
+<summary><strong>Analytics, Users & Health</strong></summary>
 
 | Method | Endpoint | Description | Auth |
 |---|---|---|---|
-| `GET` | `/api/analytics/overview` | Task status breakdown, overdue count & project progress | Required |
-| `GET` | `/api/analytics/productivity` | Weekly completed task counts (last 12 weeks) | Required |
+| `GET` | `/api/analytics/overview` | Status counts, overdue count & per-project progress | Required |
+| `GET` | `/api/analytics/productivity` | Weekly completed tasks (last 12 weeks) | Required |
 | `GET` | `/api/users` | List workspace users | Required |
-| `PATCH` | `/api/users/profile` | Update user display name | Required |
-| `PATCH` | `/api/users/avatar` | Upload base64 profile avatar (up to 2 MB) | Required |
+| `PATCH` | `/api/users/profile` | Update display name | Required |
+| `PATCH` | `/api/users/avatar` | Upload base64 avatar (max 2 MB) | Required |
 | `GET` | `/api/notifications` | Fetch notifications & unread count | Required |
-| `PATCH` | `/api/notifications/:id/read` | Mark single notification as read | Required |
+| `PATCH` | `/api/notifications/:id/read` | Mark notification as read | Required |
 | `PATCH` | `/api/notifications/read-all` | Mark all notifications as read | Required |
-| `GET` | `/api/health` | Serverless health & config status check | Public |
+| `GET` | `/api/health` | Service & environment readiness check | Public |
 
 </details>
 
 ---
 
-## Deployment
+## Roadmap
 
-- **Vercel:** Configured via [`vercel.json`](vercel.json) — builds the React frontend to `build-output/` and routes `/api/*` requests to the [`api/index.ts`](api/index.ts) serverless Express handler.
-- **Docker (Frontend):** Run `docker compose up --build` using [`docker-compose.yml`](docker-compose.yml) and [`frontend/Dockerfile`](frontend/Dockerfile) to serve the compiled SPA on port `3000` via Nginx.
+- Persistent intra-column task ordering (`order` field on `Task` model)
+- Automatic silent JWT refresh interceptor on the frontend
+- Real-time board updates (expanding [`socketHandler.ts`](backend/src/socket/socketHandler.ts)) & SMTP email delivery for password resets
 
 ---
 
-## Author & License
+<div align="center">
 
-Built by **[Sandip](https://github.com/Sandip4083)** · Licensed under the **MIT License**.
+Built by **[Sandip](https://github.com/Sandip4083)** · MIT License
+
+</div>

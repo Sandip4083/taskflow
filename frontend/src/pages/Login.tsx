@@ -98,10 +98,10 @@ export const Login = () => {
         {/* Left side: branding — hidden on mobile */}
         <div className="hidden lg:flex flex-1 flex-col space-y-8 animate-fade-in-up">
           <div>
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-semibold border border-primary/20 shadow-sm mb-7">
+            {/* <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-semibold border border-primary/20 shadow-sm mb-7">
               <Zap className="w-4 h-4" />
               TaskFlow Pro
-            </div>
+            </div> */}
             <h1 className="text-4xl xl:text-5xl font-extrabold tracking-tight text-foreground leading-[1.1]">
               Manage tasks<br />with <span className="text-gradient">precision</span>.
             </h1>
