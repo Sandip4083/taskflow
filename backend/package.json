@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=--tls-min-v1.2 tsx watch src/server.ts",
     "build": "tsc",
-    "start": "cross-env NODE_OPTIONS=--tls-min-v1.2 node dist/server.js"
+    "start": "cross-env NODE_OPTIONS=--tls-min-v1.2 node dist/server.js",
+    "seed": "cross-env NODE_OPTIONS=--tls-min-v1.2 tsx src/seed.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

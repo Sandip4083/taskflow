@@ -6,7 +6,31 @@ import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '../components/ui/Card';
-import { Loader2, LogIn, CheckCircle2, Zap, Shield, BarChart3, Users, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { Loader2, LogIn, CheckCircle2, Zap, Shield, BarChart3, Users, ArrowRight, Eye, EyeOff, Play } from 'lucide-react';
+
+const DEMO_EMAIL = import.meta.env.VITE_DEMO_EMAIL || 'demo@taskflow.app';
+const DEMO_PASSWORD = import.meta.env.VITE_DEMO_PASSWORD || 'DemoPass123!';
+
+function extractLoginError(err: unknown): string {
+  let errorMessage = 'Invalid email or password';
+  if (axios.isAxiosError(err)) {
+    const errorData = err.response?.data;
+    if (typeof errorData === 'string') {
+      errorMessage = errorData;
+    } else if (errorData && typeof errorData === 'object') {
+      const msg = (errorData as Record<string, unknown>).message || (errorData as Record<string, unknown>).error;
+      if (typeof msg === 'string') {
+        errorMessage = msg;
+      } else if (Array.isArray((errorData as Record<string, unknown>).errors)) {
+        const errors = (errorData as Record<string, unknown>).errors as Record<string, unknown>[];
+        if (errors.length > 0) errorMessage = String(errors[0]?.msg || errors[0]?.message || JSON.stringify(errors[0]));
+      }
+    }
+  } else if (err instanceof Error) {
+    errorMessage = err.message;
+  }
+  return errorMessage;
+}
 
 const features = [
   { icon: Shield, title: 'Secure & Private', desc: 'Enterprise-grade encryption', color: 'from-violet-500/20 to-purple-500/20', iconColor: 'text-violet-500' },
@@ -18,41 +42,45 @@ export const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const performLogin = async (loginEmail: string, loginPassword: string, isDemo = false) => {
     setError('');
-    setLoading(true);
+    if (isDemo) setDemoLoading(true);
+    else setLoading(true);
+
     try {
-      const res = await axios.post(`${API_URL}/auth/login`, { email, password });
+      const res = await axios.post(`${API_URL}/auth/login`, {
+        email: loginEmail,
+        password: loginPassword,
+      });
       login(res.data.token, res.data.user);
       navigate('/');
     } catch (err: unknown) {
-      let errorMessage = 'Invalid email or password';
-      if (axios.isAxiosError(err)) {
-        const errorData = err.response?.data;
-        if (typeof errorData === 'string') {
-          errorMessage = errorData;
-        } else if (errorData && typeof errorData === 'object') {
-          const msg = (errorData as Record<string, unknown>).message || (errorData as Record<string, unknown>).error;
-          if (typeof msg === 'string') {
-            errorMessage = msg;
-          } else if (Array.isArray((errorData as Record<string, unknown>).errors)) {
-            const errors = (errorData as Record<string, unknown>).errors as Record<string, unknown>[];
-            if (errors.length > 0) errorMessage = String(errors[0]?.msg || errors[0]?.message || JSON.stringify(errors[0]));
-          }
-        }
-      } else if (err instanceof Error) {
-        errorMessage = err.message;
+      if (isDemo && axios.isAxiosError(err) && err.response?.status === 401) {
+        setError('Demo account not found. Run "npm run seed" to create it.');
+      } else {
+        setError(extractLoginError(err));
       }
-      setError(errorMessage);
     } finally {
-      setLoading(false);
+      if (isDemo) setDemoLoading(false);
+      else setLoading(false);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await performLogin(email, password, false);
+  };
+
+  const handleDemoLogin = async () => {
+    setEmail(DEMO_EMAIL);
+    setPassword(DEMO_PASSWORD);
+    await performLogin(DEMO_EMAIL, DEMO_PASSWORD, true);
   };
 
   return (
@@ -204,7 +232,7 @@ export const Login = () => {
                 <Button 
                   type="submit" 
                   className="w-full h-11 text-sm sm:text-base group relative overflow-hidden mt-2 shadow-md shadow-primary/25" 
-                  disabled={loading}
+                  disabled={loading || demoLoading}
                 >
                   {loading ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -213,6 +241,31 @@ export const Login = () => {
                       <LogIn className="w-4 h-4" />
                       Sign in
                       <ArrowRight className="w-4 h-4 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
+                    </>
+                  )}
+                </Button>
+
+                <div className="relative flex items-center py-1">
+                  <div className="flex-grow border-t border-border/50" />
+                  <span className="mx-3 text-[11px] uppercase tracking-wider text-muted-foreground/70 font-medium">
+                    or
+                  </span>
+                  <div className="flex-grow border-t border-border/50" />
+                </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleDemoLogin}
+                  className="w-full h-11 text-sm"
+                  disabled={loading || demoLoading}
+                >
+                  {demoLoading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <>
+                      <Play className="w-4 h-4" />
+                      Try demo account
                     </>
                   )}
                 </Button>
